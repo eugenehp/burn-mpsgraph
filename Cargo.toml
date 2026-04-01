@@ -1,0 +1,32 @@
+[package]
+name = "burn-mpsgraph"
+version = "0.0.1"
+edition = "2021"
+description = "Apple MPSGraph backend for the Burn deep learning framework"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/eugenehp/burn-mpsgraph"
+homepage = "https://github.com/eugenehp/burn-mpsgraph"
+documentation = "https://docs.rs/burn-mpsgraph"
+readme = "README.md"
+keywords = ["burn", "deep-learning", "metal", "apple", "gpu"]
+categories = ["science", "hardware-support"]
+exclude = ["benches/*", "tests/*", ".github/*"]
+
+[dependencies]
+burn-backend = "0.21.0-pre.2"
+burn-std = "0.21.0-pre.2"
+serde = { version = "1", features = ["derive"] }
+rand = "0.8"
+
+[dev-dependencies]
+burn = "0.21.0-pre.2"
+burn-ndarray = "0.21.0-pre.2"
+burn-wgpu = { version = "0.21.0-pre.2", features = ["metal"] }
+
+[[bench]]
+name = "mpsgraph_bench"
+harness = false
+
+[dev-dependencies.criterion]
+version = "0.5"
+features = ["html_reports"]

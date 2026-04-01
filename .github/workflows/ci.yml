@@ -1,0 +1,74 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# burn-mpsgraph requires macOS with Apple Silicon (or AMD GPU) for Metal.
+# GitHub-hosted macos-latest runners have Intel CPUs without Metal GPU,
+# so we run a full build+test only on self-hosted Apple Silicon runners,
+# and a check-only job on the hosted runner.
+
+jobs:
+  # ── Syntax / type-check on hosted runner (no Metal needed) ─────────────
+  check:
+    name: cargo check
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: cargo check
+        run: cargo check --all-targets
+
+      - name: cargo check (release)
+        run: cargo check --release
+
+  # ── Full test + bench on Apple Silicon self-hosted runner ───────────────
+  test:
+    name: test (Apple Silicon)
+    runs-on: [self-hosted, macos, arm64]
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust stable
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: cargo test
+        run: cargo test
+
+      - name: cargo test (release)
+        run: cargo test --release
+
+      - name: Run examples
+        run: |
+          cargo run --example basic
+          cargo run --example inference
+          cargo run --example conv
+
+  # ── Lint ────────────────────────────────────────────────────────────────
+  clippy:
+    name: clippy
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - run: cargo clippy --all-targets -- -D warnings
+
+  # ── Format ──────────────────────────────────────────────────────────────
+  fmt:
+    name: rustfmt
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --check
